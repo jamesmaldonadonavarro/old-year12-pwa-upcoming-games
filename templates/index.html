@@ -3,18 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Movie Catalogue</title>
+    <title>Upcoming Games</title>
     <link rel="stylesheet" href="style.css" />
   </head>
 
   <body>
-    &lt;h1&gt;Movies&lt;/h1&gt; &lt;input id=&quot;search&quot;
-    type=&quot;search&quot; placeholder=&quot;Search by title...&quot; /&gt;
-    &lt;div class=&quot;add&quot;&gt; &lt;input id=&quot;title&quot;
-    placeholder=&quot;Title&quot; /&gt; &lt;input id=&quot;year&quot;
-    type=&quot;number&quot; placeholder=&quot;Year&quot; /&gt; &lt;button
-    id=&quot;addBtn&quot;&gt;Add&lt;/button&gt; &lt;/div&gt; &lt;ul
-    id=&quot;list&quot;&gt;&lt;/ul&gt; &lt;script
-    src=&quot;app.js&quot;&gt;&lt;/script&gt;
+    <h1>Search Games</h1>
+
+    <div class="filters">
+      <input id="search" type="search" placeholder="Name contains..." />
+      <input id="platform" placeholder="Platform" />
+
+      # edit from here plspls
+
+      <button id="addBtn">Add</button>
+    </div>
+
+    <ul id="list"></ul>
+    <script src="app.js"></script>
   </body>
 </html>

@@ -10,7 +10,7 @@ app.use(express.static("public")); // serves your HTML/CSS/JS
 app.get("/api/games", (req, res) => {
   const search = `%${req.query.q || ""}%`;
   const rows = db
-    .prepare("SELECT * FROM games WHERE name LIKE ? ORDER BY name")
+    .prepare("SELECT * FROM games WHERE title LIKE ? ORDER BY title")
     .all(search);
   res.json(rows);
 });
@@ -18,7 +18,7 @@ app.get("/api/games", (req, res) => {
 // CREATE: add a game
 app.post("/api/games", (req, res) => {
   const {
-    name,
+    title,
     genre,
     developer,
     platform,
@@ -26,13 +26,13 @@ app.post("/api/games", (req, res) => {
     retailPrice,
     budgetEstimate,
   } = req.body;
-  if (!name) return res.status(400).json({ error: "Name required" });
+  if (!title) return res.status(400).json({ error: "Title required" });
   const result = db
     .prepare(
-      "INSERT INTO games (name, genre, developer, platform, releaseDate, retailPrice, budgetEstimate) VALUES (?, ?)",
+      "INSERT INTO games (title, genre, developer, platform, releaseDate, retailPrice, budgetEstimate) VALUES (?, ?, ?, ?, ?, ?, ?)",
     )
     .run(
-      name,
+      title,
       genre,
       developer,
       platform,
@@ -42,7 +42,7 @@ app.post("/api/games", (req, res) => {
     );
   res.status(201).json({
     id: result.lastInsertRowid,
-    name,
+    title,
     genre,
     developer,
     platform,
