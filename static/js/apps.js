@@ -13,8 +13,6 @@ async function loadGames(query = "") {
   }
 }
 
-// help
-
 searchInput.addEventListener("input", () => loadGames(searchInput.value));
 document.getElementById("searchBtn").addEventListener("click", async () => {
   const title = document.getElementById("title").value.trim();
@@ -47,6 +45,6 @@ document.getElementById("searchBtn").addEventListener("click", async () => {
   document.getElementById("retailPrice").value = "";
   document.getElementById("budgetEstimate").value = "";
 
-  loadMovies(searchInput.value);
+  loadGames(searchInput.value);
 });
-loadMovies();
+loadGames();
