@@ -1,50 +1,132 @@
-const list = document.getElementById("list");
-const searchInput = document.getElementById("search");
+// static/app.js
+// Front-end script: loads data from the Express API and renders it in index.html
 
-async function loadGames(query = "") {
-  const res = await fetch(`/api/game_info?q=${encodeURIComponent(query)}`);
-  const game_info = await res.json();
+let games = [];
+let developers = [];
 
-  list.innerHTML = "";
-  for (const m of game_info) {
-    const li = document.createElement("li");
-    li.textContent = `${m.title}, ${m.genre}, ${m.developer}, ${m.platform}, ${m.releaseDate}, ${m.retailPrice}, ${m.budgetEstimate}`; // textContent avoids XSS
-    list.appendChild(li);
+// ---------- Helpers ----------
+
+// Get (or create) a container element by id
+function getContainer(id) {
+  let el = document.getElementById(id);
+  if (!el) {
+    el = document.createElement("div");
+    el.id = id;
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+// Escape text so it is safe to put into innerHTML
+function escapeHTML(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Turn columns labelled in the format "text_text" into "Text text"
+function formatLabel(key) {
+  const text = key.replace(/_/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// Build a card for any record (game or developer) without assuming exact field names
+function createCard(record) {
+  const title = record.title || record.name || "Untitled";
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const details = Object.entries(record)
+    .filter(([key]) => !["title", "name"].includes(key))
+    .map(
+      ([key, value]) =>
+        `<p><strong>${escapeHTML(formatLabel(key))}:</strong> ${escapeHTML(
+          Array.isArray(value) ? value.join(", ") : value,
+        )}</p>`,
+    )
+    .join("");
+
+  card.innerHTML = `<h3>${escapeHTML(title)}</h3>${details}`;
+  return card;
+}
+
+// Render a list of records into a container
+function renderList(containerId, records, emptyMessage) {
+  const container = getContainer(containerId);
+  container.innerHTML = "";
+
+  if (!records.length) {
+    container.innerHTML = `<p>${escapeHTML(emptyMessage)}</p>`;
+    return;
+  }
+
+  records.forEach((record) => container.appendChild(createCard(record)));
+}
+
+// ---------- Data loading ----------
+
+async function fetchJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Request to ${url} failed (${response.status})`);
+  }
+  return response.json();
+}
+
+async function loadCatalogue() {
+  try {
+    [games, developers] = await Promise.all([
+      fetchJSON("/api/games"),
+      fetchJSON("/api/developers"),
+    ]);
+
+    renderList("games-list", games, "No games found.");
+    renderList("developers-list", developers, "No developers found.");
+  } catch (error) {
+    console.error(error);
+    getContainer("games-list").innerHTML =
+      "<p>Could not load the catalogue. Is the server running?</p>";
   }
 }
 
-searchInput.addEventListener("input", () => loadGames(searchInput.value));
-document.getElementById("searchBtn").addEventListener("click", async () => {
-  const title = document.getElementById("title").value.trim();
-  const genre = document.getElementById("genre").value.trim();
-  const developer = document.getElementById("developer").value.trim();
-  const platform = document.getElementById("platform").value.trim();
-  const releaseDate = document.getElementById("releaseDate").value.trim();
-  const retailPrice = document.getElementById("retailPrice").value.trim();
-  const budgetEstimate = document.getElementById("budgetEstimate").value.trim();
+// ---------- Search ----------
 
-  if (!title) return;
-  await fetch("/api/game_info", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      title,
-      genre,
-      developer,
-      platform,
-      releaseDate,
-      retailPrice,
-      budgetEstimate,
-    }),
+function setupSearch() {
+  const input = document.getElementById("search");
+  if (!input) return;
+
+  input.addEventListener("input", () => {
+    const query = input.value.trim().toLowerCase();
+
+    const filteredgames = games.filter((game) =>
+      JSON.stringify(game).toLowerCase().includes(query),
+    );
+    const filtereddevelopers = developers.filter((developer) =>
+      JSON.stringify(developer).toLowerCase().includes(query),
+    );
+
+    renderList("game-list", filteredgames, "No matching games.");
+    renderList("developer-list", filtereddevelopers, "No matching developers.");
   });
-  document.getElementById("title").value = "";
-  document.getElementById("genre").value = "";
-  document.getElementById("developer").value = "";
-  document.getElementById("platform").value = "";
-  document.getElementById("releaseDate").value = "";
-  document.getElementById("retailPrice").value = "";
-  document.getElementById("budgetEstimate").value = "";
+}
 
-  loadGames(searchInput.value);
+// ---------- PWA: service worker ----------
+// Only registers if you have created static/service-worker.js
+function registerServiceWorker() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker
+      .register("/static/service-worker.js", { scope: "/static/" })
+      .catch((err) => console.warn("Service worker not registered:", err));
+  }
+}
+
+// ---------- Start ----------
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadCatalogue();
+  setupSearch();
+  registerServiceWorker();
 });
-loadGames();

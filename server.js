@@ -1,55 +1,39 @@
 const express = require("express");
-const Database = require("better-sqlite3");
+const fs = require("fs");
+const path = require("path");
+
 const app = express();
-const db = new Database("games.db");
+const PORT = 5000;
 
-app.use(express.json());
-app.use(express.static("public")); // serves your HTML/CSS/JS
+// Read JSON database
+const jsonFile = path.join(__dirname, "game_info.json");
 
-// READ: search games (parameterized query prevents SQL injection)
-app.get("/api/game_info", (req, res) => {
-  const search = `%${req.query.q || ""}%`;
-  const rows = db
-    .prepare("SELECT * FROM game_info WHERE title LIKE ? ORDER BY title")
-    .all(search);
-  res.json(rows);
+const database = JSON.parse(fs.readFileSync(jsonFile, "utf8"));
+
+// Serve static files
+app.use("/static", express.static(path.join(__dirname, "static")));
+
+// Display homepage
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "templates", "index.html"));
 });
 
-// CREATE: add a game
-app.post("/api/game_info", (req, res) => {
-  const {
-    title,
-    genre,
-    developer,
-    platform,
-    releaseDate,
-    retailPrice,
-    budgetEstimate,
-  } = req.body;
-  if (!title) return res.status(400).json({ error: "Name required" });
-  const result = db
-    .prepare(
-      "INSERT INTO game_info (title, genre, developer, platform, releaseDate, retailPrice, budgetEstimate) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    )
-    .run(
-      title,
-      genre,
-      developer,
-      platform,
-      releaseDate,
-      retailPrice,
-      budgetEstimate,
-    );
-  res.status(201).json({
-    id: result.lastInsertRowid,
-    title,
-    genre,
-    developer,
-    platform,
-    releaseDate,
-    retailPrice,
-    budgetEstimate,
-  });
+// Get all games
+app.get("/api/games", (req, res) => {
+  res.json(database.games);
 });
 
-app.listen(5000, () => console.log("http://localhost:5000"));
+// Get all developers
+app.get("/api/developers", (req, res) => {
+  res.json(database.developers);
+});
+
+// Get all database records
+app.get("/api/catalogue", (req, res) => {
+  res.json(database);
+});
+
+// Start server
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});
