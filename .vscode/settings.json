@@ -25,5 +25,23 @@
   "github.copilot.chat.participant.alwaysInclude": [
     "github/copilot-instructions.md"
   ],
-  "cSpell.words": ["filtereddevelopers", "filteredgames"]
+  "cSpell.words": [
+    "Armatus",
+    "Capcom",
+    "Counterplay",
+    "Enix",
+    "filtereddevelopers",
+    "filteredgames",
+    "Firesprite",
+    "JRPG",
+    "Laufey",
+    "Metroid",
+    "Metroidvania",
+    "Platformer",
+    "Rockstar",
+    "Roguelite",
+    "Skydance",
+    "Uncomfirmed",
+    "Xile"
+  ]
 }
